@@ -1,3 +1,11 @@
+# Quyết định kỹ thuật · Module 04
+
+- CameraGateway dùng CaptureSession để kiểm soát mở, đóng, thay ống kính và khóa thao tác chồng chéo. NativePhotoSource dùng [camera](https://pub.dev/packages/camera) với âm thanh tắt, [image_picker](https://pub.dev/packages/image_picker) để chọn một ảnh và [app_settings](https://pub.dev/packages/app_settings) để mở cài đặt. Ứng dụng giải phóng camera khi rời màn hình, chuyển nền, chọn ảnh hoặc xem trước.
+- Chỉ hiển thị nút flash cho camera sau khi thiết lập chế độ tắt thành công. Khả năng phát sáng thực tế tùy phần cứng. Android khai báo camera là tùy chọn, loại quyền ghi âm và ghi bộ nhớ dùng chung của plugin. iOS có mô tả quyền camera và chọn ảnh. Không ghi âm hay quay video.
+- Giới hạn thử nghiệm là 24 MiB và 64 megapixel mỗi ảnh. Chỉ lấy khung hình đầu, giữ tỷ lệ, giới hạn cạnh dài 1.920 px và mã hóa lại PNG từ điểm ảnh. Tệp chụp tạm do camera tạo được dọn sau khi đọc. Ứng dụng không xóa ảnh gốc trong thư viện.
+- MonShell giữ một bản nháp trong bộ nhớ, không ghi đường dẫn hoặc dữ liệu ảnh vào SharedPreferences, Firestore hay Firebase Storage. Bản nháp mất khi shell bị hủy, ví dụ khi đăng xuất, mất phiên hoặc hệ điều hành dừng tiến trình. Không tự động khôi phục ảnh chọn dở sau khi Android hủy tiến trình để tránh gán ảnh nhầm tài khoản.
+- Không thay đổi chức năng của Module 03 hay quy tắc Firestore. Trình chỉnh sửa, gửi ảnh và Memories chưa thuộc Module 04.
+
 # Quyết định kỹ thuật · Module 03
 
 - PRO-01/02 và PRO-13 hoàn thiện phần hồ sơ của Sprint 01. Giữ nguyên điều kiện đăng nhập, xác minh email và quyền đọc của Module 02. Navigator dùng UID để việc đổi username vẫn giữ đúng tab.

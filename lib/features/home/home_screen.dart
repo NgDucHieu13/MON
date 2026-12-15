@@ -1,16 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/mon_routes.dart';
 import '../../core/design/mon_tokens.dart';
 import '../../core/l10n/mon_strings.dart';
 import '../../core/widgets/mon_card.dart';
 import '../../core/widgets/mon_page.dart';
+import '../camera/draft_card.dart';
+import '../camera/photo_source.dart';
 
 enum _FeedFilter { all, friends, circles }
 
 /// HOME-01: shell and empty state only. No sample private data.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.draft,
+    required this.openCamera,
+    required this.reviewDraft,
+    required this.removeDraft,
+  });
+  final PhotoDraft? draft;
+  final VoidCallback openCamera;
+  final VoidCallback reviewDraft;
+  final VoidCallback removeDraft;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -46,6 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         const SizedBox(height: MonSpace.md),
+        if (widget.draft != null) ...[
+          DraftCard(
+            draft: widget.draft!,
+            open: widget.reviewDraft,
+            remove: widget.removeDraft,
+          ),
+          const SizedBox(height: MonSpace.md),
+        ],
         MonEmptyCard(
           icon: Icons.photo_outlined,
           title: context.t(Copy.emptyHome),
@@ -54,8 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
             key: const ValueKey('home-camera'),
             icon: const Icon(Icons.photo_camera_outlined),
             label: Text(context.t(Copy.cameraAction)),
-            onPressed: () =>
-                Navigator.of(context).pushNamed<void>(MonRoutes.camera),
+            onPressed: widget.openCamera,
           ),
         ),
         const SizedBox(height: MonSpace.lg),

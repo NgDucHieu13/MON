@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>MON dùng camera để bạn chụp và xem trước khoảnh khắc của mình.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>MON dùng ảnh bạn chọn để tạo ảnh đại diện cho hồ sơ.</string>
+	<string>MON dùng ảnh bạn chọn để tạo ảnh đại diện hoặc bản nháp khoảnh khắc.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

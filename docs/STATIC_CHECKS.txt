@@ -1,6 +1,6 @@
-MON 0.3.0+3 - 2026-12-15
+MON 0.4.0+4 - 2026-12-15
 Flutter 3.50.3 / Dart 3.14.3 - Windows
 flutter analyze --no-pub: No issues found.
-flutter test --no-pub -r expanded: 32 passed (19 previous + 13 new).
-Firebase Auth + Firestore local emulators: 59 expected HTTP responses checked.
-No device, APK, iOS build or live Firebase project test.
+flutter test --no-pub -r expanded: 46 passed (32 previous + 14 new).
+Camera and gallery workflows use a test double. Flutter image decoding tested separately.
+Android bundle and debug APK blocked by missing Android SDK. No real camera or iOS run.

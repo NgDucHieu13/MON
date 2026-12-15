@@ -1,7 +1,7 @@
 name: mon
 description: MON - Moments of Mine. Private moments for the people who matter.
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -18,6 +18,8 @@ dependencies:
   firebase_core: ^4.0.0
   firebase_auth: ^6.0.0
   cloud_firestore: ^6.0.0
+  camera: ^0.12.2
+  app_settings: ^9.1.0
   image_picker: ^1.2.0
   shared_preferences: ^2.5.3
 

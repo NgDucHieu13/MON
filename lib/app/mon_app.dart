@@ -12,6 +12,7 @@ import '../features/auth/auth_screen.dart';
 import '../features/auth/firebase_accounts.dart';
 import '../features/auth/session.dart';
 import '../features/camera/camera_gateway.dart';
+import '../features/camera/photo_source.dart';
 import '../features/profile/account_screen.dart';
 import '../features/profile/edit_profile_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -20,7 +21,8 @@ import 'mon_routes.dart';
 import 'mon_settings.dart';
 
 class MonApp extends StatefulWidget {
-  const MonApp({super.key, this.accounts});
+  const MonApp({super.key, this.accounts, this.photoSource});
+  final PhotoSource Function()? photoSource;
   final Accounts? accounts;
 
   @override
@@ -108,10 +110,15 @@ class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
             );
           }
           if (route.name == MonRoutes.camera) {
-            return MaterialPageRoute<void>(
+            final source = widget.photoSource?.call();
+            final initial = route.arguments;
+            return MaterialPageRoute<PhotoDraft>(
               settings: route,
               fullscreenDialog: true,
-              builder: (_) => const CameraGateway(),
+              builder: (_) => CameraGateway(
+                source: source,
+                initial: initial is PhotoDraft ? initial : null,
+              ),
             );
           }
           return null;
