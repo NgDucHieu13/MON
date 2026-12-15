@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// In-memory settings for M01. Persistence is intentionally deferred.
 class MonSettings extends ChangeNotifier {

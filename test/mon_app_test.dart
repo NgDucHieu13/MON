@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mon/app/mon_app.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_accounts.dart';
 
 void main() {
   Future<void> tapKey(WidgetTester tester, String value) async {
@@ -9,14 +10,16 @@ void main() {
   }
 
   testWidgets('Home opens with Vietnamese empty state', (tester) async {
-    await tester.pumpWidget(const MonApp());
+    await launchHome(tester);
     await tester.pumpAndSettle();
     expect(find.text('Một chút hôm nay'), findsOneWidget);
     expect(find.text('Chưa có khoảnh khắc'), findsOneWidget);
   });
 
-  testWidgets('four tabs and camera route return to previous tab', (tester) async {
-    await tester.pumpWidget(const MonApp());
+  testWidgets('four tabs and camera route return to previous tab', (
+    tester,
+  ) async {
+    await launchHome(tester);
     await tester.pumpAndSettle();
     await tapKey(tester, 'tab-circles');
     expect(find.text('Chưa có Circle'), findsOneWidget);
@@ -28,13 +31,13 @@ void main() {
     await tapKey(tester, 'tab-memories');
     expect(find.text('Chưa có kỷ niệm'), findsOneWidget);
     await tapKey(tester, 'tab-profile');
-    expect(find.text('Chưa đăng nhập'), findsOneWidget);
+    expect(find.text('@an_mon'), findsOneWidget);
     await tapKey(tester, 'tab-home');
     expect(find.text('Một chút hôm nay'), findsOneWidget);
   });
 
   testWidgets('home filter selection survives tab switch', (tester) async {
-    await tester.pumpWidget(const MonApp());
+    await launchHome(tester);
     await tester.pumpAndSettle();
     await tapKey(tester, 'filter-friends');
     await tapKey(tester, 'tab-circles');
@@ -45,9 +48,10 @@ void main() {
     expect(chip.selected, isTrue);
   });
 
-  testWidgets('settings update locale and theme and preserve navigation',
-      (tester) async {
-    await tester.pumpWidget(const MonApp());
+  testWidgets('settings update locale and theme and preserve navigation', (
+    tester,
+  ) async {
+    await launchHome(tester);
     await tester.pumpAndSettle();
     await tapKey(tester, 'tab-profile');
     await tapKey(tester, 'open-settings');
@@ -57,15 +61,16 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
     expect(app.locale, const Locale('en'));
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Not signed in'), findsOneWidget);
+    expect(find.text('@an_mon'), findsOneWidget);
     await tapKey(tester, 'tab-home');
     expect(find.text('A little of today'), findsOneWidget);
   });
 
-  testWidgets('narrow layout at increased text scale does not overflow',
-      (tester) async {
+  testWidgets('narrow layout at increased text scale does not overflow', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -74,7 +79,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
       tester.platformDispatcher.clearTextScaleFactorTestValue();
     });
-    await tester.pumpWidget(const MonApp());
+    await launchHome(tester);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tapKey(tester, 'tab-circles');

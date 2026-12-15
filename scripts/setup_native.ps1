@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
-    throw "Flutter SDK not found on PATH. Install Flutter >= 3.27 and run flutter doctor."
+    throw "Flutter SDK not found on PATH. Install Flutter >= 3.47 and run flutter doctor."
 }
 
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("mon-bootstrap-" + [guid]::NewGuid().ToString("N"))
@@ -28,3 +28,4 @@ try {
         Remove-Item -LiteralPath $temp -Recurse -Force
     }
 }
+

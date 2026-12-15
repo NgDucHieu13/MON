@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/mon_routes.dart';
 import '../../core/design/mon_tokens.dart';
@@ -114,8 +114,8 @@ class _NavItem extends StatelessWidget {
                         color: camera
                             ? scheme.primary
                             : active
-                                ? scheme.primaryContainer
-                                : Colors.transparent,
+                            ? scheme.primaryContainer
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(
                           camera ? MonRadius.pill : MonRadius.sm,
                         ),
@@ -126,8 +126,8 @@ class _NavItem extends StatelessWidget {
                         color: camera
                             ? scheme.onPrimary
                             : active
-                                ? scheme.onPrimaryContainer
-                                : scheme.onSurfaceVariant,
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: MonSpace.xs),
@@ -141,7 +141,9 @@ class _NavItem extends StatelessWidget {
                         fontWeight: active || camera
                             ? FontWeight.w700
                             : FontWeight.w500,
-                        color: active ? scheme.onSurface : scheme.onSurfaceVariant,
+                        color: active
+                            ? scheme.onSurface
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                   ],

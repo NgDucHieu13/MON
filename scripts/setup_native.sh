@@ -2,7 +2,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 command -v flutter >/dev/null || {
-  echo "Flutter SDK >= 3.27 is required on PATH." >&2
+  echo "Flutter SDK >= 3.47 is required on PATH." >&2
   exit 1
 }
 temp="$(mktemp -d)"

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/mon_settings.dart';
 import '../../core/design/mon_tokens.dart';
@@ -43,8 +43,16 @@ class SettingsScreen extends StatelessWidget {
                               spacing: MonSpace.sm,
                               runSpacing: MonSpace.sm,
                               children: [
-                                _themeChip(context, ThemeMode.system, Copy.system),
-                                _themeChip(context, ThemeMode.light, Copy.light),
+                                _themeChip(
+                                  context,
+                                  ThemeMode.system,
+                                  Copy.system,
+                                ),
+                                _themeChip(
+                                  context,
+                                  ThemeMode.light,
+                                  Copy.light,
+                                ),
                                 _themeChip(context, ThemeMode.dark, Copy.dark),
                               ],
                             ),
@@ -65,8 +73,16 @@ class SettingsScreen extends StatelessWidget {
                               spacing: MonSpace.sm,
                               runSpacing: MonSpace.sm,
                               children: [
-                                _localeChip(context, const Locale('vi'), Copy.vietnamese),
-                                _localeChip(context, const Locale('en'), Copy.english),
+                                _localeChip(
+                                  context,
+                                  const Locale('vi'),
+                                  Copy.vietnamese,
+                                ),
+                                _localeChip(
+                                  context,
+                                  const Locale('en'),
+                                  Copy.english,
+                                ),
                               ],
                             ),
                           ],

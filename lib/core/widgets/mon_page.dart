@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design/mon_tokens.dart';
 
@@ -24,12 +24,17 @@ class MonPage extends StatelessWidget {
       bottom: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          MonSpace.page, MonSpace.lg, MonSpace.page, MonSpace.lg,
+          MonSpace.page,
+          MonSpace.lg,
+          MonSpace.page,
+          MonSpace.lg,
         ),
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: MonSpace.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: MonSpace.maxContentWidth,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

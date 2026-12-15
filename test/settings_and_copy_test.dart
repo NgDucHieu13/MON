@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mon/app/mon_settings.dart';
 import 'package:mon/core/l10n/mon_strings.dart';
 
@@ -16,10 +16,7 @@ void main() {
     expect(count, 2);
     expect(settings.locale, const Locale('en'));
     expect(settings.themeMode, ThemeMode.dark);
-    expect(
-      () => settings.setLocale(const Locale('fr')),
-      throwsArgumentError,
-    );
+    expect(() => settings.setLocale(const Locale('fr')), throwsArgumentError);
   });
 
   test('both supported locales have every copy key', () {

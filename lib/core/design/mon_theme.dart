@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'mon_tokens.dart';
 
@@ -8,34 +8,36 @@ abstract final class MonTheme {
 
   static ThemeData _build(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: MonColors.primary,
-      brightness: brightness,
-    ).copyWith(
-      primary: MonColors.primary,
-      onPrimary: MonColors.ink,
-      primaryContainer: dark
-          ? const Color(0xFF44375F)
-          : const Color(0xFFEDE7FA),
-      onPrimaryContainer: dark ? MonColors.darkInk : MonColors.accent,
-      secondary: MonColors.mint,
-      onSecondary: MonColors.ink,
-      secondaryContainer: dark
-          ? const Color(0xFF29453E)
-          : const Color(0xFFE6F3EF),
-      onSecondaryContainer: dark ? MonColors.darkInk : MonColors.ink,
-      surface: dark ? MonColors.darkSurface : MonColors.white,
-      onSurface: dark ? MonColors.darkInk : MonColors.ink,
-      onSurfaceVariant: dark ? MonColors.darkMuted : MonColors.muted,
-      outline: dark ? MonColors.darkOutline : MonColors.outline,
-      outlineVariant: dark ? MonColors.darkOutline : MonColors.outline,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: MonColors.primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: MonColors.primary,
+          onPrimary: MonColors.ink,
+          primaryContainer: dark
+              ? const Color(0xFF44375F)
+              : const Color(0xFFEDE7FA),
+          onPrimaryContainer: dark ? MonColors.darkInk : MonColors.accent,
+          secondary: MonColors.mint,
+          onSecondary: MonColors.ink,
+          secondaryContainer: dark
+              ? const Color(0xFF29453E)
+              : const Color(0xFFE6F3EF),
+          onSecondaryContainer: dark ? MonColors.darkInk : MonColors.ink,
+          surface: dark ? MonColors.darkSurface : MonColors.white,
+          onSurface: dark ? MonColors.darkInk : MonColors.ink,
+          onSurfaceVariant: dark ? MonColors.darkMuted : MonColors.muted,
+          outline: dark ? MonColors.darkOutline : MonColors.outline,
+          outlineVariant: dark ? MonColors.darkOutline : MonColors.outline,
+        );
 
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          dark ? MonColors.darkBackground : MonColors.cream,
+      scaffoldBackgroundColor: dark
+          ? MonColors.darkBackground
+          : MonColors.cream,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );

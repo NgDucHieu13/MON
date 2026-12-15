@@ -1,90 +1,56 @@
-# MON — Moments of Mine
+# MON · Moments of Mine
 
-**Module 01 · Foundation & Navigation · 0.1.0+1**
+**Flutter · Android và iOS · 0.2.0+2**
 
-> Gần nhau hơn qua từng khoảnh khắc.
+Dự án gồm hai module dùng chung một ứng dụng Flutter.
 
-Mã nguồn Flutter cho iOS/Android, dựa trên đặc tả MON v0.1 ngày 15/12/2026.
-Đây là **development preview**, không phải ứng dụng đã đăng nhập hay gửi ảnh.
-Không cần Firebase, API key hoặc dữ liệu người dùng để mở module này.
+| Module | Chức năng | Báo cáo |
+| --- | --- | --- |
+| 01 · Foundation & Navigation | Giao diện sáng/tối, tiếng Việt/English, điều hướng 5 mục và cài đặt | [Module 01](docs/MODULE_01_REPORT.md) |
+| 02 · Authentication & Onboarding | Giới thiệu, đăng ký, xác minh email, đăng nhập, khôi phục mật khẩu, tạo hồ sơ và quản lý phiên Firebase | [Module 02](docs/MODULE_02_REPORT.md) |
 
-## Bắt đầu (Windows / Android)
+Sau khi xác minh email và tạo hồ sơ, người dùng vào giao diện chính của Module 01. Camera và chia sẻ ảnh vẫn ở mức giao diện nền.
 
-Yêu cầu Flutter 3.27 trở lên (Dart 3.6 trở lên), Android SDK, thiết bị Android hoặc emulator. Cài Flutter theo tài liệu chính thức và kiểm tra `flutter doctor`.
+## Kiểm tra trên máy phát triển
 
-Giải nén ZIP, mở PowerShell trong thư mục `MON_module_01` rồi chạy:
-
+Mở PowerShell ở thư mục chứa `pubspec.yaml`. Bản kiểm thử dùng Flutter 3.50.3 và Dart 3.14.3. Phiên bản tối thiểu là Flutter 3.47 và Dart 3.13.
 ```powershell
 flutter doctor
-powershell -ExecutionPolicy Bypass -File .\scripts\setup_native.ps1
+flutter pub get
 flutter analyze
-flutter test
+flutter test -r expanded
+```
+
+Bộ kiểm thử Flutter sử dụng tài khoản giả lập trong thư mục test. Không cần dự án Firebase để chạy các lệnh trên.
+
+## Chạy thử Firebase cục bộ
+
+Cần Node.js có fetch, Firebase CLI và Java tương thích. Lần kiểm tra này dùng CLI 13.35.1 và Java 17.
+
+Chạy bộ kiểm tra HTTP độc lập. CLI tự khởi động rồi tắt trình giả lập. Dùng riêng project demo-mon, cổng 9099 và 8080. Script tạo hai tài khoản thử ngẫu nhiên.
+
+```powershell
+firebase.cmd emulators:exec --only auth,firestore --project demo-mon "node scripts/check_emulators.mjs"
+```
+
+Để thử giao diện với trình giả lập Firebase, chạy máy chủ trong cửa sổ thứ nhất.
+
+```powershell
+firebase.cmd emulators:start --only auth,firestore --project demo-mon
+```
+
+Trong cửa sổ thứ hai, sau khi cài Android SDK và mở Android Emulator, chạy ứng dụng debug. Dùng 10.0.2.2 cho Android Emulator hoặc 127.0.0.1 cho iOS Simulator trên macOS có Xcode. Khi thử xác minh hoặc quên mật khẩu, mở liên kết mà Auth Emulator in ra trên máy phát triển. Không có email thật nào được gửi trong chế độ này.
+
+```powershell
 flutter devices
-flutter run
+flutter run --debug --dart-define=MON_EMULATOR_HOST=10.0.2.2
 ```
 
-`setup_native.ps1` tạo Android/iOS scaffold trong thư mục tạm bằng SDK của máy,
-chỉ chép các thư mục native còn thiếu và `.metadata`, không ghi đè `lib`,
-`test` hay `pubspec.yaml`. Script sẽ gọi `flutter pub get`.
+## Dùng dự án Firebase phát triển riêng
 
-## Linux / macOS
+1. Dùng một dự án thử nghiệm riêng. Kiểm tra định danh tạm `app.momentsmine.mon` và bật Email/Password trong Firebase Authentication. Tạo cơ sở dữ liệu Cloud Firestore mặc định.
+2. Theo [hướng dẫn cài đặt FlutterFire](https://firebase.google.com/docs/flutter/setup), chạy `flutterfire configure` cho Android/iOS. Cho phép tạo lại `lib/firebase_options.dart` thay tệp giữ chỗ. Không đưa khóa tài khoản dịch vụ vào ứng dụng.
+3. Đối chiếu và hợp nhất `firestore.rules` với các quy tắc hiện có trước khi triển khai lên đúng dự án thử nghiệm. Bộ quy tắc này chỉ mở hai đường dẫn của M02. Không ghi đè quy tắc của các tính năng khác.
+4. Chạy `flutter run` không kèm biến trình giả lập. Nếu thiếu cấu hình, ứng dụng dừng ở thông báo cấu hình và không mở nội dung tài khoản.
 
-```bash
-bash scripts/setup_native.sh
-flutter analyze
-flutter test
-flutter devices
-flutter run
-```
-
-Muốn chạy iOS trên thiết bị/simulator cần macOS và Xcode; cấu hình signing
-cho thiết bị thật nếu cần. `app.momentsmine.mon` là định danh kỹ thuật tạm,
-chưa đăng ký hoặc dùng để phát hành.
-
-## Nội dung module
-
-- Design tokens + Material 3 light/dark theme, màu kem/tím/mint từ PRD.
-- App shell gồm Home, Circles, Camera (mở route riêng), Memories, Profile.
-- Home filter và trạng thái rỗng thật; không giả dữ liệu người dùng.
-- Profile mở Settings, cho phép đổi tiếng Việt/English và sáng/tối/hệ thống.
-- Điều hướng camera trả về đúng tab trước đó; không xin quyền camera.
-- Cấu trúc feature-first, route constants, component tái sử dụng.
-- 7 ca kiểm thử Dart/Flutter đã viết, chưa thực thi trong sandbox.
-
-## Cấu trúc
-
-```text
-lib/
-  main.dart
-  app/                    # app, route, session settings
-  core/
-    design/               # tokens và theme
-    l10n/                 # VI/EN
-    widgets/              # page, card
-  features/
-    shell/
-    home/
-    circles/
-    camera/
-    memories/
-    profile/
-    settings/
-test/
-scripts/
-docs/
-```
-
-## Hạn chế và điểm dừng
-
-- Flutter/Dart SDK và Android SDK không có trong môi trường tạo mã; không
-  thể chạy `flutter analyze`, `flutter test`, `flutter run`, build APK.
-- Native scaffold sinh khi chạy setup trên máy có SDK; ZIP chưa phải APK.
-- Chưa có font Be Vietnam Pro được cấp phép/đóng gói, dùng font hệ thống.
-- Settings có hiệu lực trong phiên; chưa lưu lâu dài.
-- Các module Authentication, Friends/Circles, Camera, gửi ảnh, Widget,
-  Firebase, quyền riêng tư backend và V2/V3 chưa được triển khai.
-- App shell đang mở trực tiếp để xem nền tảng. Module Authentication phải
-  bổ sung auth gate trước khi có bất kỳ nội dung thật nào.
-
-Xem `docs/MODULE_01_REPORT.md`, `docs/DECISIONS.md`, `docs/ROUTES.md`.
-Không bắt đầu Module 02 cho đến khi có chỉ đạo tiếp theo của Product Owner.
+Xem [báo cáo nghiệm thu](docs/MODULE_02_REPORT.md), [điều hướng](docs/ROUTES.md) và [quyết định kỹ thuật](docs/DECISIONS.md). Tài liệu Module 01 được giữ để tham chiếu lịch sử.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/mon_routes.dart';
 import '../../core/design/mon_tokens.dart';
@@ -54,9 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
             key: const ValueKey('home-camera'),
             icon: const Icon(Icons.photo_camera_outlined),
             label: Text(context.t(Copy.cameraAction)),
-            onPressed: () => Navigator.of(context).pushNamed<void>(
-              MonRoutes.camera,
-            ),
+            onPressed: () =>
+                Navigator.of(context).pushNamed<void>(MonRoutes.camera),
           ),
         ),
         const SizedBox(height: MonSpace.lg),

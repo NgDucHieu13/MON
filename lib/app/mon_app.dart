@@ -1,8 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
 import '../core/design/mon_theme.dart';
+import '../core/l10n/auth_copy.dart';
 import '../core/l10n/mon_strings.dart';
+import '../features/auth/account.dart';
+import '../features/auth/auth_screen.dart';
+import '../features/auth/firebase_accounts.dart';
+import '../features/auth/session.dart';
 import '../features/camera/camera_gateway.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/mon_shell.dart';
@@ -10,57 +18,94 @@ import 'mon_routes.dart';
 import 'mon_settings.dart';
 
 class MonApp extends StatefulWidget {
-  const MonApp({super.key});
+  const MonApp({super.key, this.accounts});
+  final Accounts? accounts;
 
   @override
   State<MonApp> createState() => _MonAppState();
 }
 
-class _MonAppState extends State<MonApp> {
-  final MonSettings _settings = MonSettings();
+class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
+  final _settings = MonSettings();
+  late final Session session;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    session = Session(widget.accounts ?? FirebaseAccounts())..start();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        session.signedIn &&
+        session.stage != Stage.blocked) {
+      session.refresh();
+    }
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    session.dispose();
     _settings.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _settings,
-      builder: (context, _) {
-        return MaterialApp(
-          title: 'MON – Moments of Mine',
-          debugShowCheckedModeBanner: false,
-          theme: MonTheme.light(),
-          darkTheme: MonTheme.dark(),
-          themeMode: _settings.themeMode,
-          locale: _settings.locale,
-          supportedLocales: MonSettings.supportedLocales,
-          localizationsDelegates: const [
-            MonStrings.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          initialRoute: MonRoutes.shell,
-          routes: {
-            MonRoutes.shell: (_) => const MonShell(),
-            MonRoutes.settings: (_) => SettingsScreen(settings: _settings),
-          },
-          onGenerateRoute: (route) {
-            if (route.name == MonRoutes.camera) {
-              return MaterialPageRoute<void>(
-                settings: route,
-                fullscreenDialog: true,
-                builder: (_) => const CameraGateway(),
-              );
-            }
-            return null;
-          },
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge([_settings, session]),
+    builder: (context, _) {
+      final ready = session.ready;
+      return MaterialApp(
+        // A new navigator discards private routes on sign-out or revocation.
+        key: ValueKey(ready ? 'home-${session.profile!.username}' : 'auth'),
+        title: 'MON – Moments of Mine',
+        debugShowCheckedModeBanner: false,
+        theme: MonTheme.light(),
+        darkTheme: MonTheme.dark(),
+        themeMode: _settings.themeMode,
+        locale: _settings.locale,
+        supportedLocales: MonSettings.supportedLocales,
+        localizationsDelegates: const [
+          MonStrings.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        initialRoute: MonRoutes.shell,
+        home: ready
+            ? MonShell(session: session)
+            : AuthScreen(
+                key: ValueKey(session.stage),
+                session: session,
+                settings: _settings,
+              ),
+        onGenerateRoute: (route) {
+          if (!session.ready) return null;
+          if (route.name == MonRoutes.settings) {
+            return MaterialPageRoute<void>(
+              settings: route,
+              builder: (_) => SettingsScreen(settings: _settings),
+            );
+          }
+          if (route.name == MonRoutes.camera) {
+            return MaterialPageRoute<void>(
+              settings: route,
+              fullscreenDialog: true,
+              builder: (_) => const CameraGateway(),
+            );
+          }
+          return null;
+        },
+        onUnknownRoute: (_) => MaterialPageRoute<void>(
+          builder: (context) => Scaffold(
+            appBar: AppBar(),
+            body: Center(child: Text(context.label(AuthCopy.blocked))),
+          ),
+        ),
+      );
+    },
+  );
 }

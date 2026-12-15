@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/mon_routes.dart';
+import '../auth/session.dart';
 import '../circles/circles_screen.dart';
 import '../home/home_screen.dart';
 import '../memories/memories_screen.dart';
@@ -9,7 +10,8 @@ import 'mon_bottom_bar.dart';
 
 /// The four persistent destinations plus a separate camera route.
 class MonShell extends StatefulWidget {
-  const MonShell({super.key});
+  const MonShell({super.key, required this.session});
+  final Session session;
 
   @override
   State<MonShell> createState() => _MonShellState();
@@ -23,11 +25,11 @@ class _MonShellState extends State<MonShell> {
     return Scaffold(
       body: IndexedStack(
         index: _selected.index,
-        children: const [
-          HomeScreen(),
-          CirclesScreen(),
-          MemoriesScreen(),
-          ProfileScreen(),
+        children: [
+          const HomeScreen(),
+          const CirclesScreen(),
+          const MemoriesScreen(),
+          ProfileScreen(session: widget.session),
         ],
       ),
       bottomNavigationBar: MonBottomBar(
