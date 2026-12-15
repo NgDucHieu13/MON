@@ -1,0 +1,7 @@
+Relative and package:mon Dart imports resolved (19 Dart files).
+Both locale dictionaries have all 41 keys, no duplicates or empty values.
+All referenced copy keys are declared.
+Both YAML files parsed successfully.
+Unix bootstrap passed bash -n syntax check.
+7 test declarations found; execution NOT performed.
+Flutter/Dart tool availability: None/None.
