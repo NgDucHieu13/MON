@@ -118,6 +118,80 @@ class FirebaseAccounts implements Accounts {
   });
 
   @override
+  Future<void> updateProfile(Profile original, Profile draft) =>
+      _guard(() async {
+        final uid = _user.uid;
+        final own = _db.collection('profiles').doc(uid);
+        final handles = _db.collection('usernames');
+        await _db.runTransaction<void>((tx) async {
+          final latest = (await tx.get(own)).data();
+          if (latest == null || !original.matches(Profile.fromMap(latest))) {
+            throw AuthFailure.changed;
+          }
+          if (draft.username != original.username) {
+            final target = handles.doc(draft.username);
+            if ((await tx.get(target)).exists) throw AuthFailure.taken;
+            tx.set(target, {'uid': uid});
+            tx.delete(handles.doc(original.username));
+          }
+          tx.set(own, draft.toMap());
+        });
+      });
+
+  Future<User> _confirm(String password) async {
+    final user = _user;
+    final credential = EmailAuthProvider.credential(
+      email: user.email!,
+      password: password,
+    );
+    await user.reauthenticateWithCredential(credential);
+    if (_user.uid != user.uid) throw AuthFailure.expired;
+    return user;
+  }
+
+  @override
+  Future<void> changePassword(String current, String replacement) =>
+      _guard(() async {
+        final user = await _confirm(current);
+        await user.updatePassword(replacement);
+      });
+
+  CollectionReference<Map<String, dynamic>> get _requests =>
+      _db.collection('accountDeletionRequests');
+
+  @override
+  Future<bool> deletionPending() => _guard(
+    () async =>
+        (await _requests
+                .doc(_user.uid)
+                .get(const GetOptions(source: Source.server)))
+            .exists,
+  );
+
+  @override
+  Future<void> requestDeletion(String password) => _guard(() async {
+    final user = await _confirm(password);
+    await user.getIdToken(true);
+    final ref = _requests.doc(user.uid);
+    await _db.runTransaction<void>((tx) async {
+      if (!(await tx.get(ref)).exists) {
+        tx.set(ref, {
+          'status': 'pending',
+          'requestedAt': FieldValue.serverTimestamp(),
+        });
+      }
+    });
+  });
+
+  @override
+  Future<void> cancelDeletion() => _guard(() async {
+    final ref = _requests.doc(_user.uid);
+    await _db.runTransaction<void>((tx) async {
+      if ((await tx.get(ref)).exists) tx.delete(ref);
+    });
+  });
+
+  @override
   Future<void> logout() => _guard(_auth.signOut);
 
   static Future<T> _guard<T>(Future<T> Function() operation) async {
@@ -131,6 +205,7 @@ class FirebaseAccounts implements Accounts {
         'invalid-credential' ||
         'wrong-password' ||
         'user-not-found' => AuthFailure.credentials,
+        'requires-recent-login' ||
         'user-disabled' ||
         'user-token-expired' ||
         'invalid-user-token' => AuthFailure.expired,

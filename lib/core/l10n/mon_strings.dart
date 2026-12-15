@@ -97,7 +97,7 @@ class MonStrings {
     Copy.dark: 'Tối',
     Copy.vietnamese: 'Tiếng Việt',
     Copy.english: 'English',
-    Copy.settingsNote: 'Cài đặt có hiệu lực ngay trong phiên này. Lưu lâu dài sẽ được bổ sung sau.',
+    Copy.settingsNote: 'Giao diện và ngôn ngữ được lưu trên thiết bị này.',
     Copy.privateLabel: 'Riêng tư',
     Copy.openSettings: 'Mở cài đặt',
   };
@@ -140,7 +140,7 @@ class MonStrings {
     Copy.dark: 'Dark',
     Copy.vietnamese: 'Tiếng Việt',
     Copy.english: 'English',
-    Copy.settingsNote: 'Changes apply to this session. Persistent preferences will be added later.',
+    Copy.settingsNote: 'Appearance and language are saved on this device.',
     Copy.privateLabel: 'Private',
     Copy.openSettings: 'Open settings',
   };

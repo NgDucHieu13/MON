@@ -1,6 +1,6 @@
-MON 0.2.0+2 - 2026-12-15
+MON 0.3.0+3 - 2026-12-15
 Flutter 3.50.3 / Dart 3.14.3 - Windows
 flutter analyze --no-pub: No issues found.
-flutter test --no-pub -r expanded: 19 passed.
-Firebase Auth + Firestore local emulators: 32 expected HTTP responses checked.
-Android debug build unavailable (Android SDK missing). No iOS build or live project test.
+flutter test --no-pub -r expanded: 32 passed (19 previous + 13 new).
+Firebase Auth + Firestore local emulators: 59 expected HTTP responses checked.
+No device, APK, iOS build or live Firebase project test.

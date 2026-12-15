@@ -73,6 +73,53 @@ await request(db + '/profiles/' + a.localId, null, a.idToken)
 await request(db + '/usernames', null, b.idToken, 403)
 await request(db + '/usernames/' + username, null, b.idToken)
 await commit(pair(b.localId, 'other_' + id), b.idToken, 200)
+// Module 03: profile edits, handle ownership and deletion requests.
+const updated = pair(a.localId, username)[0]
+updated.update.fields.name.stringValue = 'An Nguyễn'
+updated.update.fields.avatar.integerValue = '4'
+updated.update.fields.photo = {stringValue:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII='}
+await commit([updated], b.idToken, 403)
+await commit([updated], a.idToken, 200)
+const edited = await request(db + '/profiles/' + a.localId, null, a.idToken)
+assert.equal(edited.fields.name.stringValue, 'An Nguyễn')
+updated.update.fields.avatar.integerValue = '5'
+await commit([updated], a.idToken, 403)
+updated.update.fields.avatar.integerValue = '2'
+updated.update.fields.photo.stringValue = 'broken'
+await commit([updated], a.idToken, 403)
+updated.update.fields.photo.stringValue = 'iVBORw0KGgo' + 'A'.repeat(150000)
+await commit([updated], a.idToken, 403)
+const release = {delete: root + '/usernames/' + username}
+const nextName = 'new_' + id
+const next = pair(a.localId, nextName)
+await commit([release], a.idToken, 403)
+await commit([release], b.idToken, 403)
+await commit([next[0], release], a.idToken, 403)
+await commit([...pair(a.localId, 'other_' + id), release], a.idToken, 403)
+await commit([...next, release], a.idToken, 200)
+await request(db + '/usernames/' + username, null, a.idToken, 404)
+const claim = await request(db + '/usernames/' + nextName, null, b.idToken)
+assert.equal(claim.fields.uid.stringValue, a.localId)
+await commit([...pair(b.localId, username), {delete:root+'/usernames/other_'+id}], b.idToken, 200)
+const path = '/accountDeletionRequests/' + a.localId
+const deletion = {
+  update:{name:root + path, fields:{status:{stringValue:'pending'}}},
+  updateTransforms:[{fieldPath:'requestedAt', setToServerValue:'REQUEST_TIME'}]
+}
+await commit([deletion], b.idToken, 403)
+await commit([{update:deletion.update}], a.idToken, 403)
+await commit([deletion], a.idToken, 200)
+await request(db + path, null, b.idToken, 403)
+await request(db + path, null, a.idToken)
+await request(db + '/accountDeletionRequests', null, a.idToken, 403)
+await commit([deletion], a.idToken, 403)
+await commit([{delete:root+path}], b.idToken, 403)
+await commit([{delete:root+path}], a.idToken, 200)
+await request(db + path, null, a.idToken, 404)
+await commit([{delete:root+'/profiles/'+a.localId}], a.idToken, 403)
+const changedPassword = randomUUID()
+await account('update', {idToken:b.idToken, password:changedPassword, returnSecureToken:true})
+await account('signInWithPassword', {email:b.email, password:changedPassword, returnSecureToken:true})
 const password = randomUUID()
 const oobCode = await mailCode(a.email, 'PASSWORD_RESET')
 await account('resetPassword', {oobCode, newPassword:password})

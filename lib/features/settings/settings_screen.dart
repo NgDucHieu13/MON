@@ -5,7 +5,7 @@ import '../../core/design/mon_tokens.dart';
 import '../../core/l10n/mon_strings.dart';
 import '../../core/widgets/mon_card.dart';
 
-/// PRO-08/12: live appearance and language controls, session-only.
+/// PRO-08/12: live appearance and language controls, stored on this device.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.settings});
 

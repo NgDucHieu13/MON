@@ -44,7 +44,7 @@ class FakeAccounts implements Accounts {
 
   @override
   Future<void> login(String email, String password) async {
-    if (password != 'password') throw AuthFailure.credentials;
+    if (password != this.password) throw AuthFailure.credentials;
     await register(email, password);
   }
 
@@ -69,6 +69,40 @@ class FakeAccounts implements Accounts {
 
   @override
   Future<bool> findUsername(String username) async => username == 'taken';
+
+  bool pending = false;
+  String password = 'password';
+
+  @override
+  Future<void> updateProfile(Profile original, Profile draft) async {
+    if (offline) throw AuthFailure.offline;
+    if (saved?.matches(original) != true) throw AuthFailure.changed;
+    if (draft.username == 'taken') throw AuthFailure.taken;
+    saved = draft;
+  }
+
+  @override
+  Future<void> changePassword(String current, String replacement) async {
+    if (current != password) throw AuthFailure.credentials;
+    password = replacement;
+  }
+
+  @override
+  Future<bool> deletionPending() async {
+    if (offline) throw AuthFailure.offline;
+    return pending;
+  }
+
+  @override
+  Future<void> requestDeletion(String password) async {
+    if (password != this.password) throw AuthFailure.credentials;
+    pending = true;
+  }
+
+  @override
+  Future<void> cancelDeletion() async {
+    pending = false;
+  }
 
   @override
   Future<void> logout() async {

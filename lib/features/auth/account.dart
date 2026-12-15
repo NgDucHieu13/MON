@@ -1,20 +1,29 @@
 class Profile {
-  const Profile(this.name, this.username, [this.avatar = 0]);
+  const Profile(this.name, this.username, [this.avatar = 0, this.photo]);
 
   final String name;
   final String username;
   final int avatar;
+  final String? photo;
+
+  bool matches(Profile other) =>
+      name == other.name &&
+      username == other.username &&
+      avatar == other.avatar &&
+      photo == other.photo;
 
   Map<String, Object> toMap() => {
     'name': name,
     'username': username,
     'avatar': avatar,
+    if (photo != null) 'photo': photo!,
   };
 
   factory Profile.fromMap(Map<String, dynamic> data) => Profile(
     data['name'] as String,
     data['username'] as String,
     data['avatar'] as int,
+    data['photo'] as String?,
   );
 }
 
@@ -39,6 +48,7 @@ enum AuthFailure implements Exception {
   unverified,
   expired,
   setup,
+  changed,
   unknown,
 }
 
@@ -54,5 +64,10 @@ abstract interface class Accounts {
   Future<Profile?> readProfile();
   Future<void> createProfile(Profile profile);
   Future<bool> findUsername(String username);
+  Future<void> updateProfile(Profile original, Profile draft);
+  Future<void> changePassword(String current, String replacement);
+  Future<bool> deletionPending();
+  Future<void> requestDeletion(String password);
+  Future<void> cancelDeletion();
   Future<void> logout();
 }

@@ -1,7 +1,25 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// In-memory settings for M01. Persistence is intentionally deferred.
 class MonSettings extends ChangeNotifier {
+  SharedPreferences? _store;
+
+  void restore(SharedPreferences store) {
+    if (_store != null) return;
+    _store = store;
+    final language = store.getString('language');
+    final theme = store.getString('appearance');
+    _locale = supportedLocales.firstWhere(
+      (v) => v.languageCode == language,
+      orElse: () => const Locale('vi'),
+    );
+    _themeMode = ThemeMode.values.firstWhere(
+      (v) => v.name == theme,
+      orElse: () => ThemeMode.system,
+    );
+    notifyListeners();
+  }
+
   Locale _locale = const Locale('vi');
   ThemeMode _themeMode = ThemeMode.system;
 
@@ -16,12 +34,14 @@ class MonSettings extends ChangeNotifier {
     }
     if (locale == _locale) return;
     _locale = locale;
+    _store?.setString('language', locale.languageCode);
     notifyListeners();
   }
 
   void setThemeMode(ThemeMode value) {
     if (value == _themeMode) return;
     _themeMode = value;
+    _store?.setString('appearance', value.name);
     notifyListeners();
   }
 }

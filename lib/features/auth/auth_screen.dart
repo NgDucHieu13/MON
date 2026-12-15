@@ -4,7 +4,7 @@ import '../../app/mon_settings.dart';
 import '../../core/design/mon_tokens.dart';
 import '../../core/l10n/auth_copy.dart';
 import '../../core/l10n/mon_strings.dart';
-import '../profile/profile_screen.dart';
+import '../profile/avatar.dart';
 import 'account.dart';
 import 'intro_art.dart';
 import 'session.dart';

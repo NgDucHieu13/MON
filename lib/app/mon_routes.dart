@@ -1,6 +1,8 @@
 abstract final class MonRoutes {
   static const shell = '/';
   static const camera = '/camera';
+  static const account = '/profile/account';
+  static const editProfile = '/profile/edit';
   static const settings = '/settings';
 }
 

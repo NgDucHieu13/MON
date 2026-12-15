@@ -21,7 +21,9 @@ enum Stage {
 }
 
 class Session extends ChangeNotifier {
-  Session(this.accounts);
+  Session(this.accounts, {this.onPreferences});
+  final void Function(SharedPreferences)? onPreferences;
+  String? get userId => _uid;
   final Accounts accounts;
   StreamSubscription<String?>? _subscription;
   SharedPreferences? _preferences;
@@ -51,6 +53,8 @@ class Session extends ChangeNotifier {
     try {
       await _subscription?.cancel();
       _preferences = await SharedPreferences.getInstance();
+      if (!_current(epoch)) return;
+      onPreferences?.call(_preferences!);
       await accounts.initialize();
       if (!_current(epoch)) return;
       _subscription = accounts.identities.listen(
@@ -206,6 +210,48 @@ class Session extends ChangeNotifier {
     final result = await accounts.findUsername(username);
     if (_current(epoch)) found = result;
   });
+
+  // Recoverable editing errors stay on the active form, without locking Home.
+  Future<T> _accountAction<T>(Future<T> Function() action) async {
+    if (!ready || _closed) throw AuthFailure.expired;
+    if (busy) throw AuthFailure.limited;
+    final epoch = _epoch;
+    busy = true;
+    notifyListeners();
+    try {
+      final result = await action();
+      if (!_current(epoch)) throw AuthFailure.expired;
+      return result;
+    } on AuthFailure catch (failure) {
+      if (_current(epoch) && failure == AuthFailure.expired) {
+        error = failure;
+        profile = null;
+        stage = Stage.blocked;
+      }
+      rethrow;
+    } finally {
+      if (_current(epoch)) {
+        busy = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> updateProfile(Profile original, Profile draft) async {
+    final epoch = _epoch;
+    await _accountAction(() => accounts.updateProfile(original, draft));
+    if (!_current(epoch)) return;
+    profile = draft;
+    notifyListeners();
+  }
+
+  Future<void> changePassword(String password, String next) =>
+      _accountAction(() => accounts.changePassword(password, next));
+
+  Future<bool> deletionPending() => _accountAction(accounts.deletionPending);
+  Future<void> requestDeletion(String password) =>
+      _accountAction(() => accounts.requestDeletion(password));
+  Future<void> cancelDeletion() => _accountAction(accounts.cancelDeletion);
 
   Future<void> logout() => _run((epoch) async {
     await accounts.logout();

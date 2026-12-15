@@ -3,6 +3,10 @@ import 'package:flutter/widgets.dart';
 import '../../features/auth/account.dart';
 
 enum AuthCopy {
+  changed(
+    'Hồ sơ đã thay đổi trên thiết bị khác. Hãy mở lại hồ sơ để chỉnh sửa.',
+    'Profile changed on another device. Reopen the profile to edit it.',
+  ),
   next("Tiếp tục", "Continue"),
   skip("Bỏ qua", "Skip"),
   introWidget("Một góc nhỏ trên màn hình", "A window into their day"),
@@ -159,6 +163,7 @@ extension AccountCopy on BuildContext {
     AuthFailure.unverified => AuthCopy.unverified,
     AuthFailure.expired => AuthCopy.expired,
     AuthFailure.setup => AuthCopy.setup,
+    AuthFailure.changed => AuthCopy.changed,
     AuthFailure.unknown => AuthCopy.unknown,
   });
 }

@@ -1,4 +1,4 @@
-# Điều hướng · Module 02
+# Điều hướng · Module 03
 
 | Mã | Trạng thái | Điều kiện chuyển |
 |---|---|---|
@@ -14,6 +14,8 @@
 | AUTH-10 | widget | Đọc hướng dẫn hoặc để sau, vào Home |
 | HOME-01, CIR-01, MEM-01, PRO-01 | home | Bốn tab cũ và hồ sơ đang đăng nhập |
 | CAM-01 | /camera | Camera dạng khung, đóng để về tab trước |
-| PRO-08, PRO-12 | /settings | Cài đặt giao diện và ngôn ngữ trong phiên |
+| PRO-08, PRO-12 | /settings | Cài đặt giao diện và ngôn ngữ lưu trên máy |
+| PRO-02 | /profile/edit | Sửa tên, username, ảnh hoặc biểu tượng, hỏi trước khi bỏ thay đổi |
+| PRO-13 | /profile/account | Email đã xác minh, quyền riêng tư, đổi mật khẩu, yêu cầu xóa, đăng xuất |
 
 Các bước xác thực ở route gốc. Khi phiên thay đổi, ứng dụng thay Navigator để loại bỏ các route riêng tư. Nếu xác minh hoặc đọc hồ sơ lúc khôi phục thất bại, ứng dụng cho thử lại hoặc đăng xuất. Khi đã có hồ sơ, lần đăng nhập tiếp theo đi thẳng vào Home. Hai màn hình tùy chọn chỉ xuất hiện sau khi tạo hồ sơ.

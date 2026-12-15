@@ -12,6 +12,8 @@ import '../features/auth/auth_screen.dart';
 import '../features/auth/firebase_accounts.dart';
 import '../features/auth/session.dart';
 import '../features/camera/camera_gateway.dart';
+import '../features/profile/account_screen.dart';
+import '../features/profile/edit_profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/mon_shell.dart';
 import 'mon_routes.dart';
@@ -33,7 +35,10 @@ class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    session = Session(widget.accounts ?? FirebaseAccounts())..start();
+    session = Session(
+      widget.accounts ?? FirebaseAccounts(),
+      onPreferences: _settings.restore,
+    )..start();
   }
 
   @override
@@ -60,7 +65,7 @@ class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
       final ready = session.ready;
       return MaterialApp(
         // A new navigator discards private routes on sign-out or revocation.
-        key: ValueKey(ready ? 'home-${session.profile!.username}' : 'auth'),
+        key: ValueKey(ready ? 'home-${session.userId}' : 'auth'),
         title: 'MON – Moments of Mine',
         debugShowCheckedModeBanner: false,
         theme: MonTheme.light(),
@@ -84,6 +89,18 @@ class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
               ),
         onGenerateRoute: (route) {
           if (!session.ready) return null;
+          if (route.name == MonRoutes.editProfile) {
+            return MaterialPageRoute<void>(
+              settings: route,
+              builder: (_) => EditProfileScreen(session: session),
+            );
+          }
+          if (route.name == MonRoutes.account) {
+            return MaterialPageRoute<void>(
+              settings: route,
+              builder: (_) => AccountScreen(session: session),
+            );
+          }
           if (route.name == MonRoutes.settings) {
             return MaterialPageRoute<void>(
               settings: route,

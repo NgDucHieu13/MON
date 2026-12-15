@@ -4,20 +4,29 @@ service cloud.firestore {
     function verified() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
+    function owner(uid) {
+      return verified() && request.auth.uid == uid;
+    }
     function validUsername(value) {
       return value is string && value.matches('^[a-z0-9_]{3,20}$');
     }
+    function validProfile(uid) {
+      let p = request.resource.data;
+      return owner(uid) && p.keys().hasOnly(['name','username','avatar','photo'])
+        && p.name is string && p.name.size() <= 40 && p.name.matches('.*\\S.*')
+        && p.avatar is int && p.avatar >= 0 && p.avatar <= 4
+        && (!('photo' in p) || (p.photo is string && p.photo.size() <= 150000
+             && p.photo.matches('^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$')))
+        && validUsername(p.username)
+        && getAfter(/databases/$(database)/documents/usernames/$(p.username)).data.uid == uid;
+    }
     match /profiles/{uid} {
-      allow get: if verified() && request.auth.uid == uid;
-      allow create: if verified() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'username', 'avatar'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 40
-        && request.resource.data.name.matches('.*\\S.*')
-        && request.resource.data.avatar is int
-        && request.resource.data.avatar >= 0 && request.resource.data.avatar <= 4
-        && validUsername(request.resource.data.username)
-        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+      allow get: if owner(uid);
+      allow create: if validProfile(uid);
+      allow update: if validProfile(uid) && (
+        request.resource.data.username == resource.data.username ||
+        !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.username))
+      );
     }
     match /usernames/{username} {
       allow get: if verified() && validUsername(username);
@@ -25,6 +34,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username == username;
+      allow delete: if owner(resource.data.uid)
+        && getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username != username;
+    }
+    match /accountDeletionRequests/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid)
+        && exists(/databases/$(database)/documents/profiles/$(uid))
+        && request.auth.token.auth_time >= request.time.toMillis() / 1000 - 300
+        && request.resource.data.keys().hasOnly(['status','requestedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestedAt == request.time;
+      allow delete: if owner(uid) && resource.data.status == 'pending';
     }
   }
 }
