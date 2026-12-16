@@ -1,6 +1,6 @@
 # MON Demo cho iPhone · 0.6.0+6
 
-Đây là mã nguồn Flutter chạy cục bộ. Gói này chưa chứa IPA. Bản Demo có tên **MON Demo**, định danh `app.momentsmine.mon.demo`, mục tiêu iOS 15.0 trở lên. Ứng dụng dùng dữ liệu mẫu trong bộ nhớ và không kết nối Firebase. Không có cấu hình GitHub Actions trong gói.
+Đây là mã nguồn Flutter chạy cục bộ. Gói này chưa chứa IPA. Bản Demo có tên **MON Demo**, định danh `app.momentsmine.mon.demo`, mục tiêu iOS 15.0 trở lên. Ứng dụng dùng dữ liệu mẫu trong bộ nhớ và không kết nối Firebase. GitHub Actions tạo IPA chưa ký khi nhánh demo cập nhật mã nguồn. Có thể tải tệp trong phần Artifacts của lần chạy thành công.
 
 ## Tạo IPA trên máy Mac
 
