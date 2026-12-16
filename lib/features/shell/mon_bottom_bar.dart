@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/mon_routes.dart';
 import '../../core/design/mon_tokens.dart';
 import '../../core/l10n/mon_strings.dart';
+import '../../core/widgets/mon_icon.dart';
 
 class MonBottomBar extends StatelessWidget {
   const MonBottomBar({
@@ -11,145 +12,79 @@ class MonBottomBar extends StatelessWidget {
     required this.onSelect,
     required this.onCamera,
   });
-
   final MonTab selected;
   final ValueChanged<MonTab> onSelect;
   final VoidCallback onCamera;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    Widget tab(MonTab value, Copy label, IconData icon) {
-      final active = selected == value;
+    final colors = Theme.of(context).colorScheme;
+    Widget item(MonTab? tab, Copy copy, Mark mark) {
+      final active = selected == tab;
+      final camera = tab == null;
+      final label = context.t(copy);
       return Expanded(
-        child: _NavItem(
-          key: ValueKey('tab-${value.name}'),
-          label: context.t(label),
-          icon: icon,
-          active: active,
-          onTap: () => onSelect(value),
+        child: Semantics(
+          selected: camera ? null : active,
+          button: true,
+          label: label,
+          child: Tooltip(
+            message: label,
+            excludeFromSemantics: true,
+            child: InkResponse(
+              key: ValueKey('tab-${tab?.name ?? "camera"}'),
+              onTap: camera ? onCamera : () => onSelect(tab),
+              radius: 26,
+              child: SizedBox(
+                height: 62,
+                child: Center(
+                  child: camera
+                      ? const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: MonColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: SizedBox.square(
+                            dimension: 48,
+                            child: Center(
+                              child: MonIcon(
+                                Mark.camera,
+                                color: Colors.white,
+                                size: 27,
+                              ),
+                            ),
+                          ),
+                        )
+                      : MonIcon(
+                          mark,
+                          active: active,
+                          color: active
+                              ? colors.primary
+                              : colors.onSurfaceVariant,
+                          size: tab == MonTab.circles ? 30 : 27,
+                        ),
+                ),
+              ),
+            ),
+          ),
         ),
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border(top: BorderSide(color: scheme.outline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+    return SafeArea(
+      top: false,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              tab(MonTab.home, Copy.home, Icons.home_outlined),
-              tab(MonTab.circles, Copy.circles, Icons.group_outlined),
-              Expanded(
-                child: _NavItem(
-                  key: const ValueKey('tab-camera'),
-                  label: context.t(Copy.camera),
-                  icon: Icons.photo_camera_outlined,
-                  active: false,
-                  camera: true,
-                  onTap: onCamera,
-                ),
-              ),
-              tab(MonTab.memories, Copy.memories, Icons.photo_library_outlined),
-              tab(MonTab.profile, Copy.profile, Icons.person_outline_rounded),
+              item(MonTab.home, Copy.home, Mark.home),
+              item(MonTab.circles, Copy.circles, Mark.people),
+              item(null, Copy.camera, Mark.camera),
+              item(MonTab.memories, Copy.memories, Mark.photos),
+              item(MonTab.profile, Copy.profile, Mark.person),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.active,
-    required this.onTap,
-    this.camera = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-  final bool camera;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      selected: camera ? null : active,
-      label: label,
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(MonRadius.md),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: MonSize.minTap),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 2,
-                  vertical: MonSpace.xs,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: camera ? MonSize.cameraButton : 44,
-                      height: camera ? MonSize.cameraButton : 36,
-                      decoration: BoxDecoration(
-                        color: camera
-                            ? scheme.primary
-                            : active
-                            ? scheme.primaryContainer
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(
-                          camera ? MonRadius.pill : MonRadius.sm,
-                        ),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: camera ? 27 : 24,
-                        color: camera
-                            ? scheme.onPrimary
-                            : active
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: MonSpace.xs),
-                    Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: active || camera
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: active
-                            ? scheme.onSurface
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
         ),
       ),

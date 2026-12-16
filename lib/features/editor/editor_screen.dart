@@ -12,8 +12,8 @@ import 'editor_model.dart';
 const _colors = {
   EditorCopy.white: Colors.white,
   EditorCopy.black: Colors.black,
-  EditorCopy.violet: MonColors.primary,
-  EditorCopy.mint: MonColors.mint,
+  EditorCopy.violet: const Color(0xFFB8A8EF),
+  EditorCopy.mint: const Color(0xFFCBE6DC),
   EditorCopy.yellow: Color(0xffffd348),
   EditorCopy.red: Color(0xffff5353),
   EditorCopy.blue: Color(0xff52a4ff),

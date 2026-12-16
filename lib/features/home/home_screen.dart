@@ -4,20 +4,25 @@ import '../../core/design/mon_tokens.dart';
 import '../../core/l10n/mon_strings.dart';
 import '../../core/widgets/mon_card.dart';
 import '../../core/widgets/mon_page.dart';
+import '../../core/widgets/v2.dart';
 import '../camera/draft_card.dart';
 import '../camera/photo_source.dart';
 
+import 'demo_feed.dart';
+
 enum _FeedFilter { all, friends, circles }
 
-/// HOME-01: shell and empty state only. No sample private data.
+/// The sample feed is restricted to the offline build.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.draft,
+    required this.demo,
     required this.openCamera,
     required this.reviewDraft,
     required this.removeDraft,
   });
+  final bool demo;
   final PhotoDraft? draft;
   final VoidCallback openCamera;
   final VoidCallback reviewDraft;
@@ -38,8 +43,22 @@ class _HomeScreenState extends State<HomeScreen> {
       _FeedFilter.circles: Copy.circlesFilter,
     };
     final theme = Theme.of(context);
+    if (widget.demo)
+      return V2Page(
+        padding: 8,
+        children: [
+          if (widget.draft != null) ...[
+            DraftCard(
+              draft: widget.draft!,
+              open: widget.reviewDraft,
+              remove: widget.removeDraft,
+            ),
+            const SizedBox(height: 12),
+          ],
+          const DemoFeed(key: ValueKey('demo-feed')),
+        ],
+      );
     return MonPage(
-      eyebrow: 'MON.',
       title: context.t(Copy.homeTitle),
       subtitle: context.t(Copy.homeSubtitle),
       children: [

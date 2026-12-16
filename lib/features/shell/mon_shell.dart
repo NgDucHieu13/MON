@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/mon_routes.dart';
 import '../../core/l10n/camera_copy.dart';
+import '../../core/widgets/v2.dart';
+import '../../demo/demo_accounts.dart';
 import '../auth/session.dart';
 import '../camera/photo_source.dart';
 import '../circles/circles_screen.dart';
@@ -67,20 +69,78 @@ class _MonShellState extends State<MonShell> {
 
   @override
   Widget build(BuildContext context) {
+    final demo = widget.session.accounts is DemoAccounts;
     return Scaffold(
-      body: IndexedStack(
-        index: _selected.index,
-        children: [
-          HomeScreen(
-            draft: _draft,
-            openCamera: _openCamera,
-            reviewDraft: () => _openCamera(review: true),
-            removeDraft: () => setState(() => _draft = null),
+      body: SafeArea(
+        bottom: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              children: [
+                V2Header(
+                  onNotifications: () async {
+                    final open = await showModalBottomSheet<bool>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (ctx) => SafeArea(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              ctx.tr('Thông báo', 'Notifications'),
+                              style: Theme.of(ctx).textTheme.titleLarge,
+                            ),
+                            ListTile(
+                              leading: const Icon(
+                                Icons.person_add_alt_1_rounded,
+                              ),
+                              title: Text(
+                                ctx.tr('Lời mời kết bạn', 'Friend requests'),
+                              ),
+                              subtitle: Text(
+                                ctx.tr(
+                                  'Xem lời mời trong Bạn bè',
+                                  'View requests in Friends',
+                                ),
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.pop(ctx, true),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
+                    );
+                    if (open == true && context.mounted)
+                      Navigator.of(context).pushNamed<void>(
+                        MonRoutes.friends,
+                        arguments: 'requests',
+                      );
+                  },
+                ),
+                Expanded(
+                  child: IndexedStack(
+                    index: _selected.index,
+                    children: [
+                      HomeScreen(
+                        demo: demo,
+                        draft: _draft,
+                        openCamera: _openCamera,
+                        reviewDraft: () => _openCamera(review: true),
+                        removeDraft: () => setState(() => _draft = null),
+                      ),
+                      CirclesScreen(demo: demo),
+                      MemoriesScreen(demo: demo),
+                      ProfileScreen(session: widget.session),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          const CirclesScreen(),
-          const MemoriesScreen(),
-          ProfileScreen(session: widget.session),
-        ],
+        ),
       ),
       bottomNavigationBar: MonBottomBar(
         selected: _selected,

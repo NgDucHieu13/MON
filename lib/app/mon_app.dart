@@ -154,6 +154,7 @@ class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
                 store: store,
                 me: me,
                 invite: invite is Peer ? invite : null,
+                requests: invite == "requests",
               ),
             );
           }
@@ -177,6 +178,7 @@ class _MonAppState extends State<MonApp> with WidgetsBindingObserver {
               fullscreenDialog: true,
               builder: (_) => CameraGateway(
                 source: source,
+                demo: demo,
                 initial: initial is PhotoDraft ? initial : null,
               ),
             );

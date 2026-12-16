@@ -6,7 +6,7 @@ import '../features/friends/friends.dart';
 /// A guest session is entirely in memory. No email or password is needed.
 class DemoAccounts implements Accounts {
   static const uid = 'mon-demo';
-  static const initial = Profile('Minh Anh', 'minh_demo', 1);
+  static const initial = Profile('Minh Anh', 'minh_demo', 1, 'demo:avatar');
   final _identities = StreamController<String?>.broadcast();
   Profile _profile = initial;
   DemoFriends _friends = DemoFriends(initial);

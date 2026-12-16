@@ -148,7 +148,25 @@ class NativePhotoSource implements PhotoSource {
   }
 
   @override
-  Widget preview() => CameraPreview(_controller!);
+  Widget preview() => LayoutBuilder(
+    builder: (context, box) {
+      final lens = _controller!;
+      final raw = lens.value.aspectRatio;
+      final portrait =
+          MediaQuery.orientationOf(context) == Orientation.portrait;
+      final ratio = portrait ? 1 / raw : raw;
+      return ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: box.maxHeight * ratio,
+            height: box.maxHeight,
+            child: CameraPreview(lens),
+          ),
+        ),
+      );
+    },
+  );
 
   @override
   Future<void> flash(bool enabled) =>

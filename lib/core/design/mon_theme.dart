@@ -13,17 +13,17 @@ abstract final class MonTheme {
           seedColor: MonColors.primary,
           brightness: brightness,
         ).copyWith(
-          primary: MonColors.primary,
-          onPrimary: MonColors.ink,
+          primary: dark ? const Color(0xFF67ACFF) : MonColors.primary,
+          onPrimary: dark ? MonColors.darkBackground : Colors.white,
           primaryContainer: dark
-              ? const Color(0xFF44375F)
-              : const Color(0xFFEDE7FA),
+              ? const Color(0xFF16365A)
+              : const Color(0xFFE3F1FF),
           onPrimaryContainer: dark ? MonColors.darkInk : MonColors.accent,
           secondary: MonColors.mint,
           onSecondary: MonColors.ink,
           secondaryContainer: dark
-              ? const Color(0xFF29453E)
-              : const Color(0xFFE6F3EF),
+              ? const Color(0xFF183656)
+              : const Color(0xFFEAF4FF),
           onSecondaryContainer: dark ? MonColors.darkInk : MonColors.ink,
           surface: dark ? MonColors.darkSurface : MonColors.white,
           onSurface: dark ? MonColors.darkInk : MonColors.ink,

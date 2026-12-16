@@ -20,8 +20,12 @@ void main() {
     (tester) async {
       await startDemo(tester);
       expect(keyed('email'), findsNothing);
+      expect(
+        find.image(const AssetImage('assets/mon_logo.png')),
+        findsOneWidget,
+      );
       await tap(tester, 'enter-demo');
-      expect(keyed('home-camera'), findsOneWidget);
+      expect(keyed('demo-feed'), findsOneWidget);
       await tap(tester, 'tab-profile');
       expect(keyed('open-account'), findsNothing);
       await tap(tester, 'edit-profile');
@@ -64,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Try the demo'), findsOneWidget);
     await tap(tester, 'enter-demo');
-    expect(keyed('home-camera'), findsOneWidget);
+    expect(keyed('demo-feed'), findsOneWidget);
   });
   test(
     'demo rejects credentials and resets friend changes after sign out',

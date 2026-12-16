@@ -6,6 +6,8 @@ import 'dart:ui' as ui;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/moment_photo.dart';
+
 const avatarIcons = [
   Icons.person_outline_rounded,
   Icons.wb_sunny_outlined,
@@ -90,7 +92,9 @@ class ProfileAvatar extends StatelessWidget {
       ),
     );
     Widget child = fallback;
-    if (photo != null) {
+    if (photo == 'demo:avatar') {
+      child = const MomentPhoto(Shot.minh);
+    } else if (photo != null) {
       try {
         child = Image.memory(
           base64Decode(photo!),

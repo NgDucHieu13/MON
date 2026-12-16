@@ -1,4 +1,4 @@
-# MON Demo cho iPhone · 0.6.0+6
+# MON Demo cho iPhone · V2 0.6.1+7
 
 Đây là mã nguồn Flutter chạy cục bộ. Gói này chưa chứa IPA. Bản Demo có tên **MON Demo**, định danh `app.momentsmine.mon.demo`, mục tiêu iOS 15.0 trở lên. Ứng dụng dùng dữ liệu mẫu trong bộ nhớ và không kết nối Firebase. GitHub Actions tạo IPA chưa ký khi nhánh demo cập nhật mã nguồn. Có thể tải tệp trong phần Artifacts của lần chạy thành công.
 
@@ -13,13 +13,21 @@ flutter doctor -v
 bash scripts/build_demo_ios.sh
 ```
 
-Script chạy phân tích và kiểm thử, biên dịch bản release cho iPhone, kiểm tra kiến trúc arm64 và đóng gói thư mục Payload. Khi thành công, kết quả nằm ở `build/demo/MON_Demo_v0.6.0.ipa` và tệp đối chiếu SHA-256 bên cạnh. Script không đăng mã hoặc tải IPA lên dịch vụ nào. Nếu gặp lỗi, xem bước đầu tiên báo lỗi trong Terminal.
+Script chạy phân tích và kiểm thử, biên dịch bản release cho iPhone, kiểm tra kiến trúc arm64 và đóng gói thư mục Payload. Khi thành công, kết quả nằm ở `build/demo/MON_Demo_v0.6.1.ipa` và tệp đối chiếu SHA-256 bên cạnh. Script không đăng mã hoặc tải IPA lên dịch vụ nào. Nếu gặp lỗi, xem bước đầu tiên báo lỗi trong Terminal.
 
 **IPA chưa ký cần được ký cho thiết bị trước khi cài.** Chức năng đóng gói và cài trên iPhone chưa được kiểm thử bằng Xcode.
 
 ## Chạy thử trực tiếp bằng Xcode
 
 Nếu chỉ cần thử trên iPhone cá nhân, có thể chạy trực tiếp với Xcode. Trong thư mục dự án, chạy `flutter pub get`, kết nối iPhone, mở `ios/Runner.xcworkspace` và chọn target **Runner → Signing & Capabilities**. Chọn Team của bạn và bật ký tự động. Nếu định danh đã được đăng ký, chọn một định danh riêng. Chọn thiết bị và bấm Run. Dùng tài khoản miễn phí cần ký lại sau 7 ngày theo [hướng dẫn Apple](https://developer.apple.com/help/account/basics/about-your-developer-account).
+
+## Giao diện V2
+
+- Vuốt ngang trên Trang chủ để xem ba khoảnh khắc. Chạm vào ảnh để xem lớn, chạm hai lần để thích hoặc bỏ thích. Bình luận riêng từng ảnh.
+- Dùng nút cộng ở Nhóm bạn để tạo nhóm tạm. Chạm vào một nhóm để xem chi tiết.
+- Vào Kỷ niệm để duyệt ảnh. Nút lịch lọc theo tháng. Chạm để xem ảnh lớn rồi vuốt hoặc phóng to.
+- Chuông mở mục lời mời. Tài khoản giải thích cách hoạt động của phiên Demo.
+- Ảnh trong assets/v2 là ảnh mẫu từ bộ thiết kế MON. Camera sử dụng phần cứng của điện thoại khi cấp quyền. Mọi thao tác nhóm, bình luận và ảnh mẫu chỉ dành cho trải nghiệm cục bộ.
 
 ## Trải nghiệm Demo
 

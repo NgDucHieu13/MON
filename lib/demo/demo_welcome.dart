@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/mon_settings.dart';
 import '../core/design/mon_tokens.dart';
 import '../core/widgets/mon_card.dart';
+import '../core/widgets/mon_logo.dart';
 import '../features/auth/session.dart';
 
 class DemoWelcome extends StatelessWidget {
@@ -35,14 +36,7 @@ class DemoWelcome extends StatelessWidget {
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
-                        'MON.',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 26,
-                          letterSpacing: -1.2,
-                        ),
-                      ),
+                      const MonLogo(size: 44),
                       TextButton.icon(
                         onPressed: () =>
                             settings.setLocale(Locale(vi ? 'en' : 'vi')),
@@ -65,7 +59,7 @@ class DemoWelcome extends StatelessWidget {
                           vertical: 7,
                         ),
                         child: Text(
-                          'DEMO   /   0.6.0',
+                          'DEMO   /   0.6.1',
                           style: TextStyle(
                             color: MonColors.ink,
                             fontWeight: FontWeight.w700,

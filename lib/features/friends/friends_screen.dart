@@ -14,10 +14,12 @@ class FriendsScreen extends StatefulWidget {
     required this.store,
     required this.me,
     this.invite,
+    this.requests = false,
   });
   final FriendStore store;
   final Peer me;
   final Peer? invite;
+  final bool requests;
   @override
   State<FriendsScreen> createState() => _FriendsScreenState();
 }
@@ -34,6 +36,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.requests) tab = Relation.received;
     feed = widget.store.watch();
     if (widget.invite != null) {
       query.text = widget.invite!.link;

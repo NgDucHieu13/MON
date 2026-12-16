@@ -4,6 +4,7 @@ import '../../app/mon_settings.dart';
 import '../../core/design/mon_tokens.dart';
 import '../../core/l10n/auth_copy.dart';
 import '../../core/l10n/mon_strings.dart';
+import '../../core/widgets/mon_logo.dart';
 import '../profile/avatar.dart';
 import 'account.dart';
 import 'intro_art.dart';
@@ -418,22 +419,15 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final logo = Text(
-      'MON.',
-      style: theme.textTheme.headlineLarge?.copyWith(
-        letterSpacing: -1.6,
-        color: theme.colorScheme.onPrimaryContainer,
-      ),
-    );
     if (stage == Stage.splash) {
-      return Scaffold(
+      return const Scaffold(
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              logo,
-              const SizedBox(height: 20),
-              const CircularProgressIndicator(),
+              MonLogo(size: 100, showName: false),
+              SizedBox(height: 20),
+              CircularProgressIndicator(),
             ],
           ),
         ),
@@ -466,7 +460,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 key: const ValueKey('back'),
                                 onPressed: back,
                               ),
-                            Flexible(child: logo),
+                            const Flexible(child: MonLogo(size: 44)),
                           ],
                         ),
                         ...content(),

@@ -14,6 +14,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Một chút hôm nay'), findsOneWidget);
     expect(find.text('Chưa có khoảnh khắc'), findsOneWidget);
+    expect(find.image(const AssetImage('assets/mon_logo.png')), findsOneWidget);
   });
 
   testWidgets('four tabs and camera route return to previous tab', (

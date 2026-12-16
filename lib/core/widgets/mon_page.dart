@@ -14,7 +14,7 @@ class MonPage extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final String? eyebrow;
+  final Widget? eyebrow;
   final List<Widget> children;
 
   @override
@@ -39,13 +39,13 @@ class MonPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (eyebrow != null) ...[
-                  Text(
-                    eyebrow!,
+                  DefaultTextStyle.merge(
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.brightness == Brightness.dark
                           ? MonColors.primary
                           : MonColors.accent,
                     ),
+                    child: eyebrow!,
                   ),
                   const SizedBox(height: MonSpace.sm),
                 ],

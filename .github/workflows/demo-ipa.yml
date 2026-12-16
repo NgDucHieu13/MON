@@ -4,6 +4,7 @@ on:
     branches: [codex/demo-ipa]
     paths:
       - 'lib/**'
+      - 'assets/**'
       - 'ios/**'
       - 'pubspec.*'
       - '.github/workflows/demo-ipa.yml'
