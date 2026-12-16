@@ -1,0 +1,41 @@
+name: MON Demo IPA
+on:
+  push:
+    branches: [codex/demo-ipa]
+    paths:
+      - 'lib/**'
+      - 'ios/**'
+      - 'pubspec.*'
+      - '.github/workflows/demo-ipa.yml'
+      - 'scripts/build_demo_ios.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Flutter 3.50.3
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 493b58a7f990b9f69491a0116208c713946ece77
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
+      - name: Build offline demo for physical iPhones
+        run: bash scripts/build_demo_ios.sh
+      - name: Store unsigned IPA and SHA-256
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MON-Demo-iOS-unsigned
+          path: build/demo/MON_Demo_*.ipa*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
